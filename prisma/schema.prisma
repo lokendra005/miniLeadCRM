@@ -1,0 +1,37 @@
+// Prisma Schema — Lead Management CRM
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// All possible lifecycle states a lead can be in.
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
+/// Core lead entity.
+model Lead {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  phone     String?
+  status    LeadStatus @default(NEW)
+  source    String?
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([status])           // Fast filtering by status
+  @@index([email])            // Fast lookup / uniqueness checks
+  @@index([createdAt])        // Useful for time-based sorting
+  @@map("leads")
+}
